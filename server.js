@@ -5,7 +5,6 @@ const os = require('os');
 
 const PORT = process.env.PORT || 3000;
 const PIN = process.env.CLINIC_PIN || '4321';
-const TOPIC = process.env.NTFY_TOPIC;
 const lan = Object.values(os.networkInterfaces()).flat()
   .find(i => i.family === 'IPv4' && !i.internal);
 const BASE = process.env.BASE_URL || `http://${lan ? lan.address : 'localhost'}:${PORT}`;
@@ -15,12 +14,14 @@ let db = fs.existsSync('data.json') ? JSON.parse(fs.readFileSync('data.json')) :
 const day = () => (db[today()] ||= { list: [], current: 0, closed: false });
 const save = () => fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
 
-// Doctor ke phone par notification (ntfy app). Naam/mobile nahi bhejte.
+// Doctor ke WhatsApp par notification (CallMeBot). Patient ka naam/mobile nahi bhejte.
 function notify(message) {
-  if (!TOPIC) return;
-  fetch(`https://ntfy.sh/${TOPIC}`, { method: 'POST', body: message, headers: { Title: 'Clinic' } })
-    .then(r => { if (!r.ok) console.log('Notification fail:', r.status); })
-    .catch(e => console.log('Notification fail:', e.message));
+  const { DOCTOR_WHATSAPP, CALLMEBOT_APIKEY } = process.env;
+  if (!DOCTOR_WHATSAPP || !CALLMEBOT_APIKEY) return console.log('WhatsApp setting missing');
+  const q = new URLSearchParams({ phone: DOCTOR_WHATSAPP, text: message, apikey: CALLMEBOT_APIKEY });
+  fetch(`https://api.callmebot.com/whatsapp.php?${q}`)
+    .then(r => console.log('WhatsApp status:', r.status))
+    .catch(e => console.log('WhatsApp fail:', e.message));
 }
 
 const app = express();

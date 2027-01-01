@@ -2,25 +2,20 @@
 <form id="form">
   <input id="name" placeholder="Patient ka naam" required>
   <input id="mobile" placeholder="Mobile number" inputmode="numeric" maxlength="10" required>
-  <button>Token lein</button>
+  <button>Generate Token</button>
 </form>
-<div id="ticket" hidden>
-  <p>Aapka token number</p><div class="big" id="num"></div>
-  <p>Abhi chal raha hai: <b id="now"></b></p>
-</div>
 </main>
 <script>
+const form = document.getElementById('form');
 form.onsubmit = async e => {
   e.preventDefault();
+  const msg = document.getElementById('msg');
   try {
     const r = await fetch('/api/token', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: document.getElementById('name').value, mobile: mobile.value }) });
+      body: JSON.stringify({ name: document.getElementById('name').value, mobile: document.getElementById('mobile').value }) });
     const d = await r.json();
     if (!r.ok) return msg.textContent = d.error;
-    msg.textContent = 'Screenshot le lein.';
-    form.hidden = true; ticket.hidden = false;
-    num.textContent = d.token; now.textContent = d.current;
-    setInterval(async () => now.textContent = (await (await fetch('/api/status')).json()).current, 10000);
+    document.body.innerHTML = '<div style="font-size:40vw;font-weight:700;text-align:center;margin-top:30vh">' + Number(d.token) + '</div>';
   } catch { msg.textContent = 'Network error, dobara try karein'; }
 };
 </script></body></html>
