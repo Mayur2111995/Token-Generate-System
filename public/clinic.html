@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dr. Ashok Harsha Clinic</title><link rel="stylesheet" href="style.css"></head><body><main><h1>Dr. Ashok Harsha Clinic</h1><p id="msg"></p>
+<form id="login"><input id="pin" type="password" placeholder="Clinic PIN"><button>Open</button></form>
+<div id="dash" hidden>
+  <p>Abhi token</p><div class="big" id="cur"></div>
+  <p>Aaj total patient: <b id="total"></b> <b id="state"></b></p>
+  <button id="next">Next patient</button>
+  <button id="close">Clinic close karein</button>
+  <button id="open">Dobara open karein</button>
+  <table id="list"></table>
+</div>
+</main>
+<script>
+let key = '';
+async function call(action) {
+  const r = await fetch('/api/clinic' + (action ? '/' + action : ''),
+    { method: action ? 'POST' : 'GET', headers: { 'x-pin': key } });
+  const d = await r.json();
+  if (!r.ok) { msg.textContent = d.error; return false; }
+  msg.textContent = ''; login.hidden = true; dash.hidden = false;
+  cur.textContent = d.current; total.textContent = d.list.length;
+  state.textContent = d.closed ? '(Closed)' : '';
+  list.textContent = '';
+  d.list.forEach(p => {
+    const row = list.insertRow();
+    [p.token, p.name, p.mobile].forEach(v => row.insertCell().textContent = v);
+  });
+  return true;
+}
+login.onsubmit = async e => {
+  e.preventDefault(); key = pin.value;
+  if (await call()) setInterval(call, 5000);
+};
+document.getElementById('next').onclick = () => call('next');
+document.getElementById('close').onclick = () => confirm('Clinic close karein?') && call('close');
+document.getElementById('open').onclick = () => call('open');
+</script></body></html>
