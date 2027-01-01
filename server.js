@@ -47,7 +47,7 @@ app.post('/api/token', (req, res) => {
     p = { token: d.list.length + 1, name, mobile };
     d.list.push(p);
     save();
-    notify(`Naya token: ${p.token}. Aaj total: ${d.list.length}`);
+    notify(`Dr. Ashok Harsha, naye patient ka token generate hua hai. Token number: ${p.token}. Aaj total: ${d.list.length}`);
   }
   res.json({ token: p.token, current: d.current });
 });
