@@ -16,18 +16,22 @@ let db = fs.existsSync('data.json') ? JSON.parse(fs.readFileSync('data.json')) :
 const day = () => (db[today()] ||= { list: [], current: 0, closed: false });
 const save = () => fs.writeFileSync('data.json', JSON.stringify(db, null, 2));
 
-// Doctor ke WhatsApp par message. Patient ka naam/mobile nahi bhejte.
+// Clinic ke Telegram group mein message
 async function notify(message) {
-  const { DOCTOR_WHATSAPP, CALLMEBOT_APIKEY } = process.env;
-  if (!DOCTOR_WHATSAPP || !CALLMEBOT_APIKEY)
-    return console.log('WhatsApp NAHI gaya: DOCTOR_WHATSAPP ya CALLMEBOT_APIKEY missing hai');
-  const q = new URLSearchParams({ phone: DOCTOR_WHATSAPP, text: message, apikey: CALLMEBOT_APIKEY });
+  const { TELEGRAM_TOKEN, TELEGRAM_CHAT_ID } = process.env;
+  if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID)
+    return console.log('Telegram NAHI gaya: TELEGRAM_TOKEN ya TELEGRAM_CHAT_ID missing hai');
   try {
-    const r = await fetch(`https://api.callmebot.com/whatsapp.php?${q}`, { signal: AbortSignal.timeout(30000) });
-    const text = (await r.text()).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    console.log('CallMeBot jawab:', r.status, text.slice(0, 300));
+    const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const d = await r.json();
+    console.log(d.ok ? 'Telegram message gaya' : `Telegram error: ${d.description}`);
   } catch (e) {
-    console.log('WhatsApp fail:', e.message);
+    console.log('Telegram fail:', e.message);
   }
 }
 
@@ -51,7 +55,7 @@ app.post('/api/token', (req, res) => {
     p = { token: d.list.length + 1, name, mobile };
     d.list.push(p);
     save();
-    notify(`Dr. Ashok Harsha, naye patient ka token generate hua hai. Token: ${p.token}. Aaj total: ${d.list.length}`);
+    notify(`Naya patient\nToken: ${p.token}\nNaam: ${p.name}\nMobile: ${p.mobile}\nAaj total: ${d.list.length}`);
   }
   res.json({ token: p.token, current: d.current });
 });
@@ -64,7 +68,7 @@ app.post('/api/clinic/:action', (req, res) => {
   if (a === 'next' && d.current < d.list.length) d.current++;
   if (a === 'close' && !d.closed) {
     d.closed = true;
-    notify(`Clinic closed (${today()}). Aaj total patient: ${d.list.length}, dekhe gaye: ${d.current}`);
+    notify(`Dr. Ashok Harsha, clinic closed (${today()}).\nAaj total patient: ${d.list.length}\nDekhe gaye: ${d.current}`);
   }
   if (a === 'open') d.closed = false;
   save();
