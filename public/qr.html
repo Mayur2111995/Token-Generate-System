@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic QR</title>
+<style>
+  body{font-family:system-ui,sans-serif;text-align:center;padding:16px}
+  #qr img,#qr canvas{margin:auto}
+</style>
+</head>
+<body>
+  <h1>Dr. Ashok Harsha Clinic</h1>
+  <p>Scan to Collect Your Token</p>
+  <div id="qr"></div>
+  <p id="link"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Render par deploy ke baad chahein to apna link yahan likhein
+  const CLINIC_URL = '';
+  const url = CLINIC_URL || location.origin;
+  new QRCode(document.getElementById('qr'), { text: url, width: 320, height: 320 });
+  document.getElementById('link').textContent = url;
+</script>
+</body>
+</html>
