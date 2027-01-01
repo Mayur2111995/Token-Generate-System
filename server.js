@@ -31,7 +31,7 @@ app.use(express.static('public'));
 app.get('/qr', async (req, res) => {
   const img = await QRCode.toDataURL(BASE, { width: 320 });
   res.send(`<body style="text-align:center;font-family:sans-serif">
-    <h1>Dr. Ashok Harsha Clinic</h1><p>Token lene ke liye scan karein</p>
+    <h1>Dr. Ashok Harsha Clinic</h1><p>Scan to Collect Your Token</p>
     <img src="${img}" alt="QR"><p>${BASE}</p></body>`);
 });
 
